@@ -286,6 +286,8 @@ footer{background:var(--teal-d);color:#A9BDBF;padding:0 0 110px;font-size:13.5px
 
 /* Celular: texto e fotos sempre visíveis, sem profundidade (no iPhone o fade + profundidade deixava a tela vazia ao deslizar) */
 @media (max-width:760px),(pointer:coarse){
+  .hdr{transition:background .3s,box-shadow .3s}
+  .hdr.hide{transform:none}
   .hdr.solid{backdrop-filter:none;background:#243C42}
   .stats div{backdrop-filter:none}
   .hero .plx{top:0;bottom:0;transform:none!important;will-change:auto}
@@ -588,8 +590,10 @@ var lastY = 0;
 function onScroll(){
   var y = window.scrollY, vh = window.innerHeight;
   hdr.classList.toggle('solid', y > 40);
-  hdr.classList.toggle('hide', y > 500 && y > lastY + 2);
-  if (y < lastY - 2) hdr.classList.remove('hide');
+  if (!mobile) { // no celular o cabeçalho fica sempre fixo (o vai-e-vem tremia no iPhone)
+    hdr.classList.toggle('hide', y > 500 && y > lastY + 2);
+    if (y < lastY - 2) hdr.classList.remove('hide');
+  }
   var r = contato.getBoundingClientRect();
   bar.classList.toggle('show', y > vh * .6 && !(r.top < vh * .7 && r.bottom > 0));
   lastY = y;
