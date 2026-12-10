@@ -284,6 +284,17 @@ footer{background:var(--teal-d);color:#A9BDBF;padding:0 0 110px;font-size:13.5px
 .js .ri.in img{clip-path:inset(0 0 0 0);transform:none}
 .js .card .ri.in img{transition:transform 1.2s var(--ease)}
 
+/* Celular: texto e fotos sempre visíveis, sem profundidade (no iPhone o fade + profundidade deixava a tela vazia ao deslizar) */
+@media (max-width:760px),(pointer:coarse){
+  .hdr.solid{backdrop-filter:none;background:#243C42}
+  .stats div{backdrop-filter:none}
+  .hero .plx{top:0;bottom:0;transform:none!important;will-change:auto}
+  .hero .plx>div{animation:none}
+  .praia .plx2{top:0;bottom:0;transform:none!important;will-change:auto}
+  .js .rv,.js .ri img{opacity:1;transform:none;clip-path:none;transition:none}
+  .etapas>div::after{transition-delay:0s}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
   html{scroll-behavior:auto}
@@ -569,6 +580,7 @@ footer{background:var(--teal-d);color:#A9BDBF;padding:0 0 110px;font-size:13.5px
 
 <script>
 var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var mobile = window.matchMedia('(max-width:760px), (pointer:coarse)').matches;
 var hdr = document.getElementById('hdr'), bar = document.getElementById('bar'), contato = document.getElementById('contato');
 
 /* ===== Header e barra fixa ===== */
@@ -666,7 +678,7 @@ if ('IntersectionObserver' in window && !reduce) {
       if (en.target.id === 'vendido') drawRing();
       io.unobserve(en.target);
     });
-  }, {rootMargin:'0px 0px -10% 0px', threshold:.05});
+  }, {rootMargin: mobile ? '0px 0px 25% 0px' : '0px 0px -10% 0px', threshold: mobile ? 0 : .05});
   targets.forEach(function(el){ io.observe(el); });
 } else {
   targets.forEach(function(el){ el.classList.add('in'); }); drawRing();
@@ -675,7 +687,7 @@ if ('IntersectionObserver' in window && !reduce) {
 /* ===== Profundidade nas fotos grandes ===== */
 var plxs = [].slice.call(document.querySelectorAll('[data-plx]')), ticking = false;
 function frame(){
-  if (!reduce) plxs.forEach(function(plx){
+  if (!reduce && !mobile) plxs.forEach(function(plx){
     var r = plx.parentNode.getBoundingClientRect(), vh = window.innerHeight;
     if (r.bottom < -100 || r.top > vh + 100) return;
     var room = (plx.offsetHeight - r.height) / 2;
