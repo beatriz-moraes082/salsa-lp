@@ -752,6 +752,9 @@ whats.addEventListener('input', function(){
 });
 
 /* ===== Formulário ===== */
+/* webhook do Make (o mesmo para UP, Horizon e Salsa; o Make separa pelo campo "pagina") */
+var ENDPOINT_LEAD = "https://hook.us2.make.com/w5aa1auatqghpv9qssu78sf0g3jm01r6";
+
 var form = document.getElementById('form');
 form.addEventListener('submit', function(e){
   e.preventDefault();
@@ -765,10 +768,13 @@ form.addEventListener('submit', function(e){
   mark(document.getElementById('chk-wrap'), !form.lgpd.checked);
   if (!ok) { var first = form.querySelector('.err'); if (first) first.scrollIntoView({behavior:'smooth', block:'center'}); return; }
 
-  var dados = { nome: nome, whatsapp: tel, email: mail, perfil: form.perfil.value, entrada: form.entrada.value, momento: form.momento.value, pagina: 'LP Salsa Home Resort' };
+  var dados = { nome: nome, whatsapp: tel, email: mail, perfil: form.perfil.value, entrada: form.entrada.value, momento: form.momento.value, pagina: location.href.split('?')[0] };
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({event: 'lead_form_submit', form: 'salsa', perfil: dados.perfil, entrada: dados.entrada, momento: dados.momento});
-  // DEV: enviar `dados` ao CRM aqui (fetch para o webhook).
+  if (ENDPOINT_LEAD) {
+    try { fetch(ENDPOINT_LEAD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), keepalive: true }); }
+    catch (err) { /* mesmo com falha de rede, o lead segue para a tela de sucesso */ }
+  }
 
   form.style.display = 'none';
   var okBox = document.getElementById('ok');
