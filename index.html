@@ -305,6 +305,15 @@ footer{background:var(--teal-d);color:#A9BDBF;padding:0 0 110px;font-size:13.5px
   html{scroll-behavior:auto}
 }
 </style>
+<!-- Google Ads (conta SALSA 2643578042), 22/12/2026 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-16975398608"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'AW-16975398608');
+</script>
+<!-- Fim do Google Ads -->
 </head>
 <body>
 <script>document.documentElement.classList.add('js')</script>
@@ -769,8 +778,16 @@ form.addEventListener('submit', function(e){
   if (!ok) { var first = form.querySelector('.err'); if (first) first.scrollIntoView({behavior:'smooth', block:'center'}); return; }
 
   var dados = { nome: nome, whatsapp: tel, email: mail, perfil: form.perfil.value, entrada: form.entrada.value, momento: form.momento.value, pagina: location.href.split('?')[0] };
+  /* UTMs e clique de anúncio (gclid/fbclid) seguem com o lead; guardados na sessão pra não perder ao navegar */
+  var qs = new URLSearchParams(location.search);
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'].forEach(function(k){
+    var v = qs.get(k);
+    try { if (v) sessionStorage.setItem('ss-' + k, v); else v = sessionStorage.getItem('ss-' + k); } catch (e) {}
+    if (v) dados[k] = v;
+  });
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({event: 'lead_form_submit', form: 'salsa', perfil: dados.perfil, entrada: dados.entrada, momento: dados.momento});
+  if (window.gtag) gtag('event', 'conversion', {send_to: 'AW-16975398608/WQ94CI6ApbUaENCNwJ4_', value: 1, currency: 'BRL'});
   if (ENDPOINT_LEAD) {
     try { fetch(ENDPOINT_LEAD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados), keepalive: true }); }
     catch (err) { /* mesmo com falha de rede, o lead segue para a tela de sucesso */ }
